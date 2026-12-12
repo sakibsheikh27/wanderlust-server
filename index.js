@@ -23,11 +23,25 @@ export async function connectToMongoDB() {
   }
 }
 
-connectToMongoDB();
+const mongoClient = await connectToMongoDB();
+const db = mongoClient.db('wanderlust');
+const destinationCollection = db.collection('destionation');
 
 
 app.get('/', (req, res)=>{
     res.send('Hello World');
+})
+
+app.post('/add-destination', async(req, res)=>{
+    const data = req.body;
+    const result = await destinationCollection.insertOne(data);
+    res.send(result)
+    console.log(result)
+})
+
+app.get('/destination', async(req, res)=>{
+    const result =await destinationCollection.find().toArray();
+    res.send(result);
 })
 
 
